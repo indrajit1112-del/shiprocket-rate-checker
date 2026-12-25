@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="bn-Latn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Shiprocket Rate Check — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2fb; --panel:#ffffff; --panel2:#efeafd; --ink:#1c1533; --muted:#655d7d;
+  --line:#ddd5f2; --violet:#5b2ee5; --violet-d:#4520b8; --violet-soft:#ece5fd;
+  --lime:#b8e62e; --lime-ink:#2c4300; --amber:#b45309; --amber-bg:#fef3c7;
+  --green:#15803d; --green-bg:#dcfce7; --red:#b91c1c; --red-bg:#fee2e2;
+  --shadow:0 10px 30px rgba(69,32,184,.10);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131022; --panel:#1e1932; --panel2:#282040; --ink:#f2eefc; --muted:#b3a9cc;
+    --line:#3a3157; --violet:#8b6cff; --violet-d:#a68bff; --violet-soft:#2c2450;
+    --lime:#c4f04a; --lime-ink:#223300; --amber:#fbbf24; --amber-bg:#3a2c07;
+    --green:#4ade80; --green-bg:#0d2f1a; --red:#f87171; --red-bg:#3a1212;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select{min-height:40px;font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+
+/* ---------- header ---------- */
+header{padding:10px 2px 18px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--violet);font-weight:600}
+h1{margin:6px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+h1 .hl{background:linear-gradient(transparent 62%,var(--lime) 62%);padding:0 2px}
+.sub{margin:0;color:var(--muted);font-size:16px;line-height:1.55;max-width:680px}
+.head-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+  background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 16px;
+  font-weight:600;font-size:14px;cursor:pointer;min-height:44px;
+}
+.btn:hover{border-color:var(--violet)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.primary:hover{background:var(--violet-d)}
+@media (prefers-color-scheme:dark){.btn.primary{color:#14092e}}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn svg{flex:none}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;max-width:100%}
+.card + .card{margin-top:18px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.step .n{
+  width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;
+}
+@media (prefers-color-scheme:dark){.step .n{color:#14092e}}
+.step h2{margin:0;font-size:18px;font-weight:800}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.55;margin:6px 0 14px}
+label.f{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+label.f .opt{color:var(--muted);font-weight:500}
+input[type=text],input[type=email],input[type=password],input[type=number]{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font-size:16px;outline:none;
+}
+input:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+input.mono{font-family:"IBM Plex Mono",monospace}
+.pw-row{display:flex;gap:8px}
+.pw-row input{flex:1;min-width:0}
+.pw-row .btn{border-radius:10px;padding:9px 13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2>*,.row3>*{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chip{
+  border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:38px;
+}
+.chip:hover,.chip.on{border-color:var(--violet);background:var(--violet-soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:12px;padding:4px;gap:4px}
+.seg button{
+  border:0;background:transparent;color:var(--muted);border-radius:9px;padding:10px;
+  font-weight:700;cursor:pointer;min-height:44px;font-size:15px;
+}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.weight-row{display:flex;align-items:center;gap:12px}
+.weight-row input[type=range]{flex:1;accent-color:var(--violet);min-height:40px}
+.weight-row input[type=number]{width:92px;flex:none}
+.status{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:14px}
+.status .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px;background:var(--amber)}
+.status.ok{background:var(--green-bg)} .status.ok .dot{background:var(--green)}
+.status.err{background:var(--red-bg)} .status.err .dot{background:var(--red)}
+.status.info{background:var(--violet-soft)} .status.info .dot{background:var(--violet)}
+.status.warn{background:var(--amber-bg)}
+[hidden]{display:none !important}
+.big-check{width:100%;justify-content:center;font-size:17px;padding:14px;margin-top:18px;border-radius:14px}
+
+/* weight math */
+.math{background:var(--panel2);border-radius:14px;padding:14px 16px;margin-top:16px}
+.math h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.math dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px 14px;font-size:14.5px}
+.math dt{color:var(--muted)} .math dd{margin:0;font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+.math .total{border-top:1.5px dashed var(--line);padding-top:9px;margin-top:2px}
+.math .total dt{color:var(--ink);font-weight:800}
+.math .total dd{color:var(--violet);font-size:17px}
+.math p{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+
+/* ---------- results ---------- */
+.res-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.res-head h2{margin:0;font-size:20px;font-weight:800}
+.badge{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.06em;
+  padding:5px 10px;border-radius:999px;background:var(--amber-bg);color:var(--amber);
+}
+.badge.live{background:var(--green-bg);color:var(--green)}
+.route{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 6px}
+@media (max-width:560px){.summary{grid-template-columns:1fr}}
+.sum{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.sum.best{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,var(--panel))}
+.sum .k{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.sum .v{font-size:26px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.sum .d{font-size:14px;color:var(--muted);line-height:1.45}
+.sort-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0 4px}
+.sort-row span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:13px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+tr:last-child td{border-bottom:0}
+td.rate{font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .perkg{display:block;font-size:12px;color:var(--muted);font-weight:500;font-family:"IBM Plex Mono",monospace}
+.courier{font-weight:700;line-height:1.35}
+.courier .meta{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;margin-left:7px;vertical-align:2px}
+.tag.cheap{background:var(--lime);color:var(--lime-ink)}
+.tag.fast{background:var(--violet);color:#fff}
+@media (prefers-color-scheme:dark){.tag.fast{color:#14092e}}
+.cod-yes{color:var(--green);font-weight:700}
+.cod-no{color:var(--muted)}
+@media (max-width:640px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+  td{border:0;padding:3px 0}
+  td.rate{font-size:21px}
+  td.cell::before{content:attr(data-l) ": ";color:var(--muted);font-size:13px;font-weight:600}
+}
+.empty{padding:34px 10px;text-align:center;color:var(--muted);line-height:1.6}
+.spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+
+/* developer */
+.dev p{color:var(--muted);line-height:1.65;font-size:14.5px}
+.dev ol{color:var(--muted);line-height:1.7;font-size:14.5px;padding-left:20px}
+.dev code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--panel2);padding:2px 6px;border-radius:6px;color:var(--ink);word-break:break-all}
+pre{
+  background:#171126;color:#e8e2fb;border-radius:14px;padding:16px;overflow-x:auto;max-width:100%;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.65;margin:14px 0;
+}
+.dev .warnbox{background:var(--amber-bg);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:14px;line-height:1.6}
+footer{color:var(--muted);font-size:13px;line-height:1.6;padding:22px 4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Shiprocket API · Serviceability Demo</div>
+  <h1><span class="hl">20kg PC</span> pathate koto porbe?</h1>
+  <p class="sub">Pickup pin, delivery pin, weight ar box er size dao — Shiprocket er sob courier er rate, delivery din ar COD hobe kina ekbare dekhe nao. PC cabinet er box boro bole volumetric weight ei asol hisab.</p>
+  <div class="head-actions">
+    <button class="btn" id="dlBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+      Ei HTML file ta download koro
+    </button>
+    <button class="btn" id="copyBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      API code copy koro (developer er jonno)
+    </button>
+  </div>
+  <div class="status ok" id="copyStatus" hidden><span class="dot"></span><span id="copyStatusText"></span></div>
+</header>
+
+<div class="grid">
+  <div>
+    <!-- STEP 1 -->
+    <section class="card" aria-labelledby="s1">
+      <div class="step"><span class="n">1</span><h2 id="s1">Shiprocket API connect koro</h2></div>
+      <p class="hint">Shiprocket panel theke banano API user er email-password bosao. Password ei page e save hobe na — page bondho korlei chole jabe, karo kache pathano hobe na, shudhu Shiprocket ei jabe.</p>
+      <label class="f" for="email">API user email</label>
+      <input type="email" id="email" value="indrajit1112+api@gmail.com" autocomplete="username" spellcheck="false">
+      <label class="f" for="password">API password</label>
+      <div class="pw-row">
+        <input type="password" id="password" placeholder="Panel er popup theke copy kore bosao" autocomplete="current-password">
+        <button class="btn" id="pwToggle" type="button" aria-label="Password dekhao ba lukao">Dekhao</button>
+      </div>
+      <div class="status info" id="authStatus"><span class="dot"></span><span>Password bosiye niche <b>Rate check koro</b> chaplei live rate asbe. Password chara ekhon sample result dekhacche.</span></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" aria-labelledby="s2">
+      <div class="step"><span class="n">2</span><h2 id="s2">Shipment er details</h2></div>
+
+      <div class="row2">
+        <div>
+          <label class="f" for="pickup">Pickup pin code</label>
+          <input type="text" class="mono" id="pickup" value="712136" inputmode="numeric" maxlength="6" autocomplete="postal-code">
+        </div>
+        <div>
+          <label class="f" for="delivery">Delivery pin code</label>
+          <input type="text" class="mono" id="delivery" value="700001" inputmode="numeric" maxlength="6" autocomplete="postal-code">
+        </div>
+      </div>
+      <div class="chips" id="cityChips" aria-label="Quick delivery pin">
+        <button type="button" class="chip on" data-pin="700001">Kolkata 700001</button>
+        <button type="button" class="chip" data-pin="110001">Delhi 110001</button>
+        <button type="button" class="chip" data-pin="400001">Mumbai 400001</button>
+        <button type="button" class="chip" data-pin="560001">Bengaluru 560001</button>
+        <button type="button" class="chip" data-pin="500001">Hyderabad 500001</button>
+        <button type="button" class="chip" data-pin="600001">Chennai 600001</button>
+      </div>
+
+      <label class="f" for="weight">Actual weight (kg)</label>
+      <div class="weight-row">
+        <input type="range" id="weightRange" min="0.5" max="50" step="0.5" value="20" aria-label="Weight slider">
+        <input type="number" id="weight" value="20" min="0.1" max="200" step="0.1">
+      </div>
+
+      <label class="f">Box er size (cm) <span class="opt">— PC cabinet box er andaj</span></label>
+      <div class="row3">
+        <div><input type="number" id="len" value="60" min="1" step="1" aria-label="Length cm"><label class="f" for="len" style="margin-top:5px">Length</label></div>
+        <div><input type="number" id="bre" value="30" min="1" step="1" aria-label="Breadth cm"><label class="f" for="bre" style="margin-top:5px">Breadth</label></div>
+        <div><input type="number" id="hei" value="60" min="1" step="1" aria-label="Height cm"><label class="f" for="hei" style="margin-top:5px">Height</label></div>
+      </div>
+
+      <label class="f">Payment type</label>
+      <div class="seg" role="group" aria-label="COD ba Prepaid">
+        <button type="button" id="segPrepaid" class="on">Prepaid</button>
+        <button type="button" id="segCod">COD</button>
+      </div>
+
+      <div class="math" aria-live="polite">
+        <h3>Weight er hisab</h3>
+        <dl>
+          <dt>Actual weight</dt><dd id="mActual">20.0 kg</dd>
+          <dt>Volumetric (L×B×H ÷ 5000)</dt><dd id="mVol">21.6 kg</dd>
+          <dt class="total" style="border:0;padding:0">Chargeable weight</dt><dd id="mCharge">21.6 kg</dd>
+        </dl>
+        <p id="mNote">Courier ra actual ar volumetric — jeta beshi, setai dhore. Ekhane box boro bole volumetric ei charge hobe.</p>
+      </div>
+
+      <button class="btn primary big-check" id="checkBtn" type="button">Rate check koro</button>
+      <div class="status err" id="errStatus" hidden><span class="dot"></span><span id="errText"></span></div>
+    </section>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+    <section class="card" aria-labelledby="resTitle">
+      <div class="res-head">
+        <h2 id="resTitle">Courier rate</h2>
+        <span class="badge" id="modeBadge">SAMPLE RESULT — LIVE NA</span>
+      </div>
+      <p class="route" id="routeLine">712136 → 700001 · 21.6 kg chargeable · Prepaid</p>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="sort-row" role="group" aria-label="Sort koro">
+        <span>Sort:</span>
+        <button type="button" class="chip on" data-sort="rate">Sosta age</button>
+        <button type="button" class="chip" data-sort="days">Fast age</button>
+        <button type="button" class="chip" data-sort="rating">Rating</button>
+      </div>
+
+      <div id="tableWrap"></div>
+      <p class="hint" style="margin-top:14px" id="resNote">Sample rate diye UI ta bojha jacche. Live rate pete Step 1 e API password bosiye Rate check koro. Rate Shiprocket plan onujayi ektu edik-odik hote pare, ar GST / COD charge courier bhujhe alada hote pare.</p>
+    </section>
+
+    <section class="card dev" aria-labelledby="devTitle">
+      <div class="step"><span class="n">3</span><h2 id="devTitle">XRIG CRM e bosanor niyom</h2></div>
+      <p>Ei file tai ekta single HTML — download kore developer ke diye dao. Bhetore duto API call ache:</p>
+      <ol>
+        <li><code>POST /v1/external/auth/login</code> — email + password diye token nao.</li>
+        <li><code>GET /v1/external/courier/serviceability/</code> — <code>pickup_postcode</code>, <code>delivery_postcode</code>, <code>weight</code>, <code>cod</code> (0/1), <code>length</code>, <code>breadth</code>, <code>height</code> diye, header e <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+        <li>Response er <code>data.available_courier_companies</code> theke <code>courier_name</code>, <code>rate</code>, <code>estimated_delivery_days</code> / <code>etd</code>, <code>cod</code> dekhaw.</li>
+      </ol>
+      <div class="warnbox"><b>Important:</b> CRM e bosale API password browser e rakha jabe na — je keu page source khullei peye jabe. Token neya ar serviceability call ta CRM er <b>backend server</b> theke korte hobe, password server er environment variable e thakbe. Browser theke direct call CORS e block holeo backend theke cholbe. Ei demo page ta shudhu rate dekhar jonno.</div>
+      <pre id="codeBlock"></pre>
+      <button class="btn" id="copyBtn2" type="button">Ei code ta copy koro</button>
+    </section>
+  </div>
+</div>
+
+<footer>Shiprocket serviceability API diye rate check korar demo. Live rate asbe shudhu sothik API password bosale; na bosale uporer sample result tai thakbe.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var API = "https://apiv2.shiprocket.in/v1/external";
+var token = null;          /* memory tei thake, save hoy na */
+var cod = 0;
+var sortBy = "rate";
+var live = false;
+var couriers = [];
+
+var $ = function(id){ return document.getElementById(id); };
+var emailEl=$("email"), pwEl=$("password"), pickupEl=$("pickup"), deliveryEl=$("delivery"),
+    weightEl=$("weight"), rangeEl=$("weightRange"), lenEl=$("len"), breEl=$("bre"), heiEl=$("hei");
+
+/* ---------- sample data (live na, UI bojhar jonno) ---------- */
+var SAMPLE = [
+  {courier_name:"Delhivery Surface", rate:1480, estimated_delivery_days:4, etd:"", cod:1, rating:4.2, freight_charge:1480, cod_charges:0},
+  {courier_name:"DTDC Surface", rate:1625, estimated_delivery_days:3, etd:"", cod:1, rating:4.0, freight_charge:1625, cod_charges:0},
+  {courier_name:"Blue Dart Surface", rate:2140, estimated_delivery_days:2, etd:"", cod:0, rating:4.6, freight_charge:2140, cod_charges:0},
+  {courier_name:"Ecom Express", rate:1395, estimated_delivery_days:5, etd:"", cod:1, rating:3.8, freight_charge:1395, cod_charges:0},
+  {courier_name:"XpressBees", rate:1545, estimated_delivery_days:3, etd:"", cod:1, rating:4.1, freight_charge:1545, cod_charges:0},
+  {courier_name:"Shadowfax", rate:1710, estimated_delivery_days:3, etd:"", cod:0, rating:3.9, freight_charge:1710, cod_charges:0}
+];
+
+/* ---------- helpers ---------- */
+function num(el, fallback){ var v=parseFloat(el.value); return isFinite(v)&&v>0 ? v : fallback; }
+function fmtRs(v){ return "₹" + Number(v).toLocaleString("en-IN",{maximumFractionDigits:0}); }
+function weights(){
+  var actual = num(weightEl, 20);
+  var vol = num(lenEl,0)*num(breEl,0)*num(heiEl,0)/5000;
+  return {actual:actual, vol:vol, charge:Math.max(actual,vol)};
+}
+function days(c){
+  var d = parseFloat(c.estimated_delivery_days);
+  if (isFinite(d) && d>0) return d;
+  return 999;
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function setStatus(el, kind, html){
+  el.className = "status " + kind;
+  el.innerHTML = '<span class="dot"></span><span>' + html + "</span>";
+  el.hidden = false;
+}
+
+/* ---------- weight math + route line ---------- */
+function refreshMath(){
+  var w = weights();
+  $("mActual").textContent = w.actual.toFixed(1) + " kg";
+  $("mVol").textContent = w.vol ? w.vol.toFixed(1) + " kg" : "—";
+  $("mCharge").textContent = w.charge.toFixed(1) + " kg";
+  $("mNote").textContent = w.vol > w.actual
+    ? "Courier ra actual ar volumetric — jeta beshi, setai dhore. Ekhane box boro bole volumetric (" + w.vol.toFixed(1) + " kg) ei charge hobe, " + w.actual.toFixed(1) + " kg te na."
+    : "Courier ra actual ar volumetric — jeta beshi, setai dhore. Ekhane actual weight ei beshi, tai setai charge hobe.";
+  $("routeLine").textContent =
+    (pickupEl.value||"—") + " → " + (deliveryEl.value||"—") + " · " +
+    w.charge.toFixed(1) + " kg chargeable · " + (cod ? "COD" : "Prepaid");
+  return w;
+}
+
+/* ---------- render results ---------- */
+function render(){
+  var w = refreshMath();
+  var wrap = $("tableWrap"), sum = $("summary");
+  if (!couriers.length){
+    sum.innerHTML = "";
+    wrap.innerHTML = '<div class="empty">Ei route e kono courier pawa jayni.<br>Pin code duto thik ache kina dekhe abar try koro.</div>';
+    return;
+  }
+  var cheapest = couriers.slice().sort(function(a,b){return a.rate-b.rate;})[0];
+  var fastest  = couriers.slice().sort(function(a,b){return days(a)-days(b) || a.rate-b.rate;})[0];
+
+  sum.innerHTML =
+    '<div class="sum best"><div class="k">Sobcheye sosta</div><div class="v">' + fmtRs(cheapest.rate) + '</div>' +
+    '<div class="d">' + esc(cheapest.courier_name) + " · " + (days(cheapest)<999 ? days(cheapest)+" dine delivery" : "delivery din jana nei") +
+    "<br>Per kg pray " + fmtRs(cheapest.rate / w.charge) + " (" + w.charge.toFixed(1) + " kg hisabe)</div></div>" +
+    '<div class="sum"><div class="k">Sobcheye fast</div><div class="v">' +
+    (days(fastest)<999 ? days(fastest)+" din" : "—") + '</div>' +
+    '<div class="d">' + esc(fastest.courier_name) + " · " + fmtRs(fastest.rate) +
+    (fastest.etd ? "<br>Expected: " + esc(fastest.etd) : "") + "</div></div>";
+
+  var list = couriers.slice().sort(function(a,b){
+    if (sortBy==="days")   return days(a)-days(b) || a.rate-b.rate;
+    if (sortBy==="rating") return (parseFloat(b.rating)||0)-(parseFloat(a.rating)||0) || a.rate-b.rate;
+    return a.rate-b.rate;
+  });
+
+  var rows = list.map(function(c){
+    var tags = "";
+    if (c === cheapest) tags += '<span class="tag cheap">SOSTA</span>';
+    if (c === fastest)  tags += '<span class="tag fast">FAST</span>';
+    var meta = [];
+    if (c.rating) meta.push("★ " + esc(c.rating));
+    if (c.cod_charges && Number(c.cod_charges)>0) meta.push("COD charge " + fmtRs(c.cod_charges));
+    var d = days(c);
+    return "<tr>" +
+      '<td><span class="courier">' + esc(c.courier_name) + tags +
+        (meta.length ? '<span class="meta">' + meta.join(" · ") + "</span>" : "") + "</span></td>" +
+      '<td class="rate">' + fmtRs(c.rate) +
+        '<span class="perkg">' + fmtRs(c.rate / w.charge) + " /kg</span></td>" +
+      '<td class="cell" data-l="Delivery">' + (d<999 ? d + " din" : "—") +
+        (c.etd ? '<span class="perkg" style="font-family:inherit">' + esc(c.etd) + "</span>" : "") + "</td>" +
+      '<td class="cell" data-l="COD">' + (Number(c.cod)===1
+        ? '<span class="cod-yes">Hobe</span>' : '<span class="cod-no">Hobe na</span>') + "</td>" +
+    "</tr>";
+  }).join("");
+
+  wrap.innerHTML =
+    "<table><thead><tr><th>Courier</th><th>Rate</th><th>Delivery</th><th>COD</th></tr></thead>" +
+    "<tbody>" + rows + "</tbody></table>";
+}
+
+/* ---------- API ---------- */
+function login(){
+  return fetch(API + "/auth/login", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email: emailEl.value.trim(), password: pwEl.value})
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      if (!res.ok || !data.token){
+        var msg = (data && (data.message || data.error)) || "";
+        throw new Error("AUTH:" + (msg || ("HTTP " + res.status)));
+      }
+      token = data.token;
+      return token;
+    });
+  });
+}
+function serviceability(tok){
+  var w = weights();
+  var q = new URLSearchParams({
+    pickup_postcode: pickupEl.value.trim(),
+    delivery_postcode: deliveryEl.value.trim(),
+    weight: String(w.actual),
+    cod: String(cod),
+    length: String(num(lenEl,1)),
+    breadth: String(num(breEl,1)),
+    height: String(num(heiEl,1))
+  });
+  return fetch(API + "/courier/serviceability/?" + q.toString(), {
+    headers:{"Authorization":"Bearer " + tok, "Content-Type":"application/json"}
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(data){
+      if (res.status===401 || res.status===403) throw new Error("TOKEN_EXPIRED");
+      if (!res.ok){
+        var msg = (data && (data.message || data.error)) || ("HTTP " + res.status);
+        throw new Error("API:" + msg);
+      }
+      var list = data && data.data && data.data.available_courier_companies;
+      if (!Array.isArray(list)) throw new Error("API:Response e courier list pawa jayni.");
+      return list.map(function(c){
+        return {
+          courier_name: c.courier_name || "Courier",
+          rate: parseFloat(c.rate) || 0,
+          estimated_delivery_days: c.estimated_delivery_days,
+          etd: c.etd || "",
+          cod: c.cod,
+          rating: c.rating,
+          freight_charge: c.freight_charge,
+          cod_charges: c.cod_charges
+        };
+      }).filter(function(c){ return c.rate > 0; });
+    });
+  });
+}
+
+function validate(){
+  if (!/^\d{6}$/.test(pickupEl.value.trim())) return "Pickup pin code ta 6 digit er hote hobe.";
+  if (!/^\d{6}$/.test(deliveryEl.value.trim())) return "Delivery pin code ta 6 digit er hote hobe.";
+  if (!(num(weightEl,0) > 0)) return "Weight ta thik kore dao (kg te).";
+  if (!pwEl.value) return "Live rate pete Step 1 e API password ta bosao. Password chara sample result tai dekhabe.";
+  if (!emailEl.value.trim()) return "API user email ta bosao.";
+  return "";
+}
+
+function check(){
+  var err = validate();
+  var errBox = $("errStatus");
+  if (err){
+    setStatus(errBox, "err", esc(err));
+    if (!pwEl.value) pwEl.focus();
+    return;
+  }
+  errBox.hidden = true;
+  var btn = $("checkBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Shiprocket theke rate anchhi…';
+  setStatus($("authStatus"), "info", "Shiprocket e login kore rate check korchi…");
+
+  var flow = token ? Promise.resolve(token) : login();
+  flow.then(serviceability)
+    .catch(function(e){
+      if (e && e.message === "TOKEN_EXPIRED"){
+        token = null;
+        return login().then(serviceability);
+      }
+      throw e;
+    })
+    .then(function(list){
+      couriers = list;
+      live = true;
+      var badge = $("modeBadge");
+      badge.textContent = "LIVE RATE · SHIPROCKET API";
+      badge.className = "badge live";
+      $("resNote").textContent = "Eta Shiprocket theke ekhon-i ana live rate. Rate plan onujayi ektu edik-odik hote pare, ar GST / COD charge courier bhujhe alada hote pare. Order korar age panel e final rate ta mileye nio.";
+      setStatus($("authStatus"), "ok", "<b>Connect hoye geche.</b> " + list.length + " ta courier er live rate eseche. Pin ba weight bodle abar Rate check korlei notun rate asbe.");
+      render();
+    })
+    .catch(function(e){
+      var m = (e && e.message) || "";
+      var html;
+      if (m.indexOf("AUTH:") === 0){
+        token = null;
+        html = "<b>Login holo na.</b> Email-password ta mileye dekho — password ta API user er, Shiprocket account er main password na. Shiprocket bolche: " + esc(m.slice(5));
+      } else if (m.indexOf("API:") === 0){
+        html = "<b>Shiprocket rate dilo na.</b> " + esc(m.slice(4)) + " Pin code, weight ar box size thik ache kina dekho.";
+      } else {
+        html = "<b>Browser theke Shiprocket API te pouchano gelo na</b> (network ba CORS block hote pare). Internet check kore abar try koro. CRM e bosale ei call ta backend server theke korte hobe — tokhon ei problem ta thakbe na. Niche Step 3 te niyom ta deya ache.";
+      }
+      setStatus($("errStatus"), "err", html);
+      setStatus($("authStatus"), "warn", "Live rate ana jayni, tai ekhono <b>" + (live ? "ager live" : "sample") + " result</b> tai dekhacche.");
+    })
+    .then(function(){
+      btn.disabled = false;
+      btn.textContent = "Rate check koro";
+    });
+}
+
+/* ---------- developer code snippet ---------- */
+var SNIPPET = [
+"// Shiprocket serviceability — XRIG CRM backend theke call koro.",
+"// API password server er env variable e rakho, browser e na.",
+"",
+"const API = 'https://apiv2.shiprocket.in/v1/external';",
+"let token = null; // cache kore rakho, 401 ele abar login",
+"",
+"async function login() {",
+"  const res = await fetch(API + '/auth/login', {",
+"    method: 'POST',",
+"    headers: { 'Content-Type': 'application/json' },",
+"    body: JSON.stringify({",
+"      email: process.env.SHIPROCKET_API_EMAIL,",
+"      password: process.env.SHIPROCKET_API_PASSWORD",
+"    })",
+"  });",
+"  const data = await res.json();",
+"  if (!data.token) throw new Error(data.message || 'Login failed');",
+"  token = data.token;",
+"  return token;",
+"}",
+"",
+"async function getRates({ pickup, delivery, weightKg, cod, length, breadth, height }) {",
+"  if (!token) await login();",
+"  const q = new URLSearchParams({",
+"    pickup_postcode: pickup,        // jemon '712136'",
+"    delivery_postcode: delivery,    // jemon '700001'",
+"    weight: weightKg,               // actual weight, kg te (20)",
+"    cod: cod ? 1 : 0,",
+"    length, breadth, height         // box er size, cm e — volumetric er jonno",
+"  });",
+"  let res = await fetch(API + '/courier/serviceability/?' + q, {",
+"    headers: { Authorization: 'Bearer ' + token }",
+"  });",
+"  if (res.status === 401) {         // token expire — abar login kore retry",
+"    await login();",
+"    res = await fetch(API + '/courier/serviceability/?' + q, {",
+"      headers: { Authorization: 'Bearer ' + token }",
+"    });",
+"  }",
+"  const data = await res.json();",
+"  // data.data.available_courier_companies[] :",
+"  //   courier_name, rate, estimated_delivery_days, etd, cod, rating",
+"  return data.data.available_courier_companies;",
+"}",
+"",
+"// Volumetric weight = length * breadth * height / 5000 (kg)",
+"// Chargeable weight = max(actual, volumetric)"
+].join("\n");
+$("codeBlock").textContent = SNIPPET;
+
+function copyText(text, okMsg){
+  var done = function(){
+    setStatus($("copyStatus"), "ok", esc(okMsg));
+    setTimeout(function(){ $("copyStatus").hidden = true; }, 3500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ setStatus($("copyStatus"), "err", "Copy holo na — code ta select kore nije copy koro."); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- events ---------- */
+$("checkBtn").addEventListener("click", check);
+pwEl.addEventListener("keydown", function(e){ if (e.key === "Enter") check(); });
+$("pwToggle").addEventListener("click", function(){
+  var show = pwEl.type === "password";
+  pwEl.type = show ? "text" : "password";
+  this.textContent = show ? "Lukao" : "Dekhao";
+});
+$("segPrepaid").addEventListener("click", function(){ cod=0; this.classList.add("on"); $("segCod").classList.remove("on"); render(); });
+$("segCod").addEventListener("click", function(){ cod=1; this.classList.add("on"); $("segPrepaid").classList.remove("on"); render(); });
+rangeEl.addEventListener("input", function(){ weightEl.value = rangeEl.value; render(); });
+weightEl.addEventListener("input", function(){
+  var v = parseFloat(weightEl.value);
+  if (isFinite(v)) rangeEl.value = Math.min(50, Math.max(0.5, v));
+  render();
+});
+[pickupEl, deliveryEl, lenEl, breEl, heiEl].forEach(function(el){
+  el.addEventListener("input", function(){
+    if (el === deliveryEl){
+      document.querySelectorAll("#cityChips .chip").forEach(function(ch){
+        ch.classList.toggle("on", ch.getAttribute("data-pin") === deliveryEl.value.trim());
+      });
+    }
+    render();
+  });
+});
+document.querySelectorAll("#cityChips .chip").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    deliveryEl.value = ch.getAttribute("data-pin");
+    document.querySelectorAll("#cityChips .chip").forEach(function(c){ c.classList.remove("on"); });
+    ch.classList.add("on");
+    render();
+  });
+});
+document.querySelectorAll("[data-sort]").forEach(function(b){
+  b.addEventListener("click", function(){
+    sortBy = b.getAttribute("data-sort");
+    document.querySelectorAll("[data-sort]").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    render();
+  });
+});
+$("copyBtn").addEventListener("click", function(){ copyText(SNIPPET, "API code copy hoye geche — developer ke pathiye dao."); });
+$("copyBtn2").addEventListener("click", function(){ copyText(SNIPPET, "API code copy hoye geche — developer ke pathiye dao."); });
+$("dlBtn").addEventListener("click", function(){
+  var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([html], {type:"text/html"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "shiprocket-rate-demo.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  setStatus($("copyStatus"), "ok", "HTML file download hoye geche — browser e khullei cholbe, CRM developer keo diye dite paro.");
+  setTimeout(function(){ $("copyStatus").hidden = true; }, 4000);
+});
+
+/* ---------- init ---------- */
+couriers = SAMPLE;
+render();
+})();
+</script>
+</body>
+</html>
